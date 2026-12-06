@@ -7,7 +7,7 @@
 <h4>Sender name(first user): @ChatDto!.ChatNames[0]</h4>
 <h4>Receiver name: @ChatDto!.ChatNames[1]</h4>
 
-<input @bind="Text"/>
+<input @bind="Text" @bind:event="oninput"/>
 <button class="btn btn-primary" type="submit" @onclick="SendMessage">Send</button>
 
 @if (MessageDtos?.Count >= 0)

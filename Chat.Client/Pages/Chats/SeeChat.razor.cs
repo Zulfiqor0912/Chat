@@ -15,7 +15,7 @@ public abstract class SeeChatBase : ComponentBase
     public Guid ToUserId { get; set; }
 
     protected ChatDto? ChatDto { get; set; }
-    protected string? Text { get; set; }
+    protected string? Text { get; set; } = string.Empty;
     protected List<MessageDto>? MessageDtos { get; set; } = new ();
 
     protected override async Task OnInitializedAsync()
@@ -54,7 +54,7 @@ public abstract class SeeChatBase : ComponentBase
 
     protected async Task SendMessage()
     {
-        
+        var (statusCode, response) = await ChatIntegration!.SendTextMessage(ToUserId, Text!);
     }
 
 }
