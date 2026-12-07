@@ -71,8 +71,9 @@ public class ChatIntegration(
     public async Task<Tuple<HttpStatusCode, object>> SendTextMessage(Guid chatId, string text)
     {
         await AddTokenHeader();
-        var url = $"api/users/user_id/chats/{chatId}/Message/{text}";
-        var result = await httpClient.PostAsJsonAsync(url, text);
+        var url = $"api/users/user_id/chats/{chatId}/Message/send-text-message";
+        var payload = new { Text = text };
+        var result = await httpClient.PostAsJsonAsync(url, payload);
         var statusCode = result.StatusCode;
         var response = result.Content.ReadFromJsonAsync<object>();
         return new(statusCode, response);

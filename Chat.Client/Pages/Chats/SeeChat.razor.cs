@@ -54,7 +54,18 @@ public abstract class SeeChatBase : ComponentBase
 
     protected async Task SendMessage()
     {
-        var (statusCode, response) = await ChatIntegration!.SendTextMessage(ToUserId, Text!);
+        var (statusCode, response) = await ChatIntegration!.SendTextMessage(ChatDto!.Id, Text!);
+        if (statusCode == HttpStatusCode.Unauthorized)
+        {
+            NavigationManager?.NavigateTo("api/users/login");
+        }
+        else if (statusCode != HttpStatusCode.OK)
+        {
+            
+        }
+        else
+        {
+            NavigationManager?.Refresh(true);
+        }
     }
-
 }
