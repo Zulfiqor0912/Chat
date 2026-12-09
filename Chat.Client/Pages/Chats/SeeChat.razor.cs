@@ -54,6 +54,9 @@ public abstract class SeeChatBase : ComponentBase
 
     protected async Task SendMessage()
     {
+        if (string.IsNullOrWhiteSpace(Text) || ChatDto is null)
+            return;
+
         var (statusCode, response) = await ChatIntegration!.SendTextMessage(ChatDto!.Id, Text!);
         if (statusCode == HttpStatusCode.Unauthorized)
         {
@@ -63,9 +66,10 @@ public abstract class SeeChatBase : ComponentBase
         {
             
         }
-        else
+        else if (response is MessageDto message)
         {
-            NavigationManager?.Refresh(true);
+            MessageDtos!.Add(message);
+            Text = string.Empty;
         }
     }
 }

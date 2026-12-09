@@ -53,7 +53,7 @@ public class MessageController(
     
     [Authorize(Roles = $"{UserConstants.Admin},{UserConstants.User}")]
     [HttpPost("send-text-message")]
-    public async Task<IActionResult> SendTextMessage(Guid chatId, SendTextMessageModel model)
+    public async Task<IActionResult> SendTextMessage(Guid chatId, [FromBody] SendTextMessageModel model)
     {
         var userId = userHelper.GetUserId();
         var result = await messageManager.SendTextMessage(userId, chatId, model);

@@ -26,7 +26,7 @@ public class ChatIntegration(
         }
         else
         {
-            response = (await result.Content.ReadFromJsonAsync<string>())!;
+            response = await result.Content.ReadAsStringAsync();
         }
 
         return new(statusCode, response);  
@@ -44,7 +44,7 @@ public class ChatIntegration(
         }
         else
         {
-            response = (await result.Content.ReadFromJsonAsync<string>())!;
+            response = await result.Content.ReadAsStringAsync();
         }
 
         return new(statusCode, response); 
@@ -63,7 +63,7 @@ public class ChatIntegration(
         }
         else
         {
-            response = (await result.Content.ReadFromJsonAsync<string>())!;
+            response = await result.Content.ReadAsStringAsync();
         }
         return new(statusCode, response!);
     }
@@ -75,7 +75,15 @@ public class ChatIntegration(
         var payload = new { Text = text };
         var result = await httpClient.PostAsJsonAsync(url, payload);
         var statusCode = result.StatusCode;
-        var response = result.Content.ReadFromJsonAsync<object>();
+        object response;
+        if (statusCode == HttpStatusCode.OK)
+        {
+            response = (await result.Content.ReadFromJsonAsync<MessageDto>())!;
+        }
+        else
+        {
+            response = await result.Content.ReadAsStringAsync();
+        }
         return new(statusCode, response);
     }
 

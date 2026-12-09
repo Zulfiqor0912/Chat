@@ -34,8 +34,9 @@ public class UserManager(
         {
             List<UserDto> users = (List<UserDto>)dtos;
             var userDto = users.FirstOrDefault(u => u.Id == id);
-            if (userDto is null)
-                throw new UserNotFoundException();
+            if (userDto is not null)
+                return userDto;
+            // keshda yo'q bo'lsa (masalan, yangi ro'yxatdan o'tgan user) — bazadan qidiramiz
         }
         var user = await unitOfWork.UserRepository.GetUserById(id);
         if (user is null)

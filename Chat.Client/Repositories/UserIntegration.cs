@@ -58,13 +58,11 @@ public class
         {   
             response = await result.Content.ReadFromJsonAsync<UserDto>();
         }
-        else if (statusCode == HttpStatusCode.BadRequest)
-        {
-            response = await result.Content.ReadFromJsonAsync<string>();
-        }
         else
         {
-            response = await result.Content.ReadFromJsonAsync<string>();
+            // Xatolik javobi JSON string emas (masalan ProblemDetails obyekti yoki oddiy matn),
+            // shuning uchun ReadFromJsonAsync<string> o'rniga matn sifatida o'qiymiz
+            response = await result.Content.ReadAsStringAsync();
         }
 
         return new Tuple<HttpStatusCode, object>(statusCode, response!);
