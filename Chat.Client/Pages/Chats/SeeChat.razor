@@ -10,8 +10,17 @@
 }
 else
 {
-    <h4>Sender name(first user): @(ChatDto.ChatNames?.ElementAtOrDefault(0) ?? "—")</h4>
-    <h4>Receiver name: @(ChatDto.ChatNames?.ElementAtOrDefault(1) ?? "—")</h4>
+    if (ChatDto.UserChats?.ElementAtOrDefault(1)?.FirstUserId != ToUserId)
+    {
+        <h4>Sender name(first user): @(ChatDto.ChatNames?.ElementAtOrDefault(0) ?? "—")</h4>
+        <h4>Receiver name: @(ChatDto.ChatNames?.ElementAtOrDefault(1) ?? "—")</h4>
+    }
+    else
+    {
+        <h4>Sender name(first user): @(ChatDto.ChatNames?.ElementAtOrDefault(1) ?? "—")</h4>
+        <h4>Receiver name: @(ChatDto.ChatNames?.ElementAtOrDefault(0) ?? "—")</h4>
+    }
+    
 }
 
 <input @bind="Text" @bind:event="oninput"/>

@@ -16,7 +16,7 @@ public abstract class UserChatsBase : ComponentBase
     protected NavigationManager? NavigationManager { get; set; }
     [Inject]
     protected AuthenticationStateProvider? AuthenticationStateProvider { get; set; }
-    
+
     protected List<ChatDto> Chats { get; set; } = new();
 
     protected override async Task OnInitializedAsync()
@@ -42,6 +42,7 @@ public abstract class UserChatsBase : ComponentBase
                 return;
             }
             Chats = response as List<ChatDto> ?? new();
+            var id = await GetUserId();
         }
         catch (Exception e)
         {
@@ -66,4 +67,5 @@ public abstract class UserChatsBase : ComponentBase
         var userId = user.Claims.FirstOrDefault(c => c.Type == ClaimTypes.NameIdentifier)!.Value;
         return Guid.Parse(userId);
     }
+
 }

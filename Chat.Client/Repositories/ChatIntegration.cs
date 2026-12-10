@@ -34,6 +34,7 @@ public class ChatIntegration(
 
     public async Task<Tuple<HttpStatusCode, object>> GetUserChats(Guid toUserId)
     {
+        await AddTokenHeader();
         string url = "api/users/user_id/chats";
         var result = await httpClient.PostAsJsonAsync(url, toUserId);
         var statusCode = result.StatusCode;

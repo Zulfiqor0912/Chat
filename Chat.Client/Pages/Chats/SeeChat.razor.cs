@@ -20,22 +20,27 @@ public abstract class SeeChatBase : ComponentBase
 
     protected override async Task OnInitializedAsync()
     {
-       await LoadChatInfo(ToUserId);
-       await LoadMessagesOfChat(ChatDto!.Id);
+       var loaded = await LoadChatInfo(ToUserId);
+       if (!loaded || ChatDto is null || ChatDto.Id == Guid.Empty)
+           return;
+
+       await LoadMessagesOfChat(ChatDto.Id);
     }
 
-    private async Task LoadChatInfo(Guid chatId)
+    private async Task<bool> LoadChatInfo(Guid toUserId)
     {
-        var (statusCode, response) = await ChatIntegration!.GetUserChats(chatId);
+        var (statusCode, response) = await ChatIntegration!.GetUserChats(toUserId);
         if (statusCode == HttpStatusCode.Unauthorized)
         {
             NavigationManager!.NavigateTo("api/users/login");
+            return false;
         }
         if (statusCode != HttpStatusCode.OK)
         {
-            
+            return false;
         }
-        ChatDto = response as ChatDto ?? new ChatDto();
+        ChatDto = response as ChatDto;
+        return ChatDto is not null;
     }
 
     private async Task LoadMessagesOfChat(Guid chatId)
