@@ -3,24 +3,23 @@ using Chat.Api.Entities;
 using Chat.Api.Exceptions;
 using Chat.Api.Extentions;
 using Chat.Api.Helpers;
+using Chat.Api.Hubs;
 using Chat.Api.Models;
 using Chat.Api.Models.MessageModels;
 using Chat.Api.Repositories.Interfaces;
 using Mapster;
+using Microsoft.AspNetCore.SignalR;
 
 namespace Chat.Api.Managers;
 
 public class MessageManager(
     IUnitOfWork unitOfWork,
-    IHostEnvironment hostEnvironment)
+    IHostEnvironment hostEnvironment,
+    IHubContext<ChatHub> hubContext)
 {
-    private readonly IUnitOfWork _unitOfWork = unitOfWork;
-    private readonly IHostEnvironment _ihostEnvironment = hostEnvironment;
-
-
     public async Task<List<MessageDto>> GetMessages()
     {
-        var messages = await _unitOfWork.MessageRepository.GetMessage();
+        var messages = await unitOfWork.MessageRepository.GetMessage();
         if (messages == null)
         {
             throw new MessageNotFoundException();
@@ -33,7 +32,7 @@ public class MessageManager(
     }
     public async Task<List<MessageDto>> GetMessageByChatId(Guid chatId)
     {
-        var messages = await _unitOfWork.MessageRepository.GetMessageByChatId(chatId);
+        var messages = await unitOfWork.MessageRepository.GetMessageByChatId(chatId);
         if (messages == null)
         {
             throw new MessageNotFoundException();
@@ -46,7 +45,7 @@ public class MessageManager(
     }
     public async Task<MessageDto> GetMessageById(int messageId)
     {
-        var message = await _unitOfWork.MessageRepository.GetMessageById(messageId);
+        var message = await unitOfWork.MessageRepository.GetMessageById(messageId);
         if (message == null)
         {
             throw new MessageNotFoundException();
@@ -59,7 +58,7 @@ public class MessageManager(
     }
     public async Task<MessageDto> GetMessageById(Guid chatId, int messageId)
     {
-        var message = await _unitOfWork.MessageRepository.GetMessageById(chatId, messageId);
+        var message = await unitOfWork.MessageRepository.GetMessageById(chatId, messageId);
         if (message == null)
             throw new MessageNotFoundException();
         else
@@ -70,8 +69,8 @@ public class MessageManager(
     }
     public async Task<MessageDto> SendTextMessage(Guid userId,Guid chatId, SendTextMessageModel model)
     {
-        await _unitOfWork.UserChatRepository.GetUserChat(userId, chatId);
-        var user = await _unitOfWork.UserRepository.GetUserById(userId);
+        await unitOfWork.UserChatRepository.GetUserChat(userId, chatId);
+        var user = await unitOfWork.UserRepository.GetUserById(userId);
 
         var message = new Message
         {
@@ -81,13 +80,15 @@ public class MessageManager(
             FromUserName = user.Username,
             ChatId = chatId
         };
-        await _unitOfWork.MessageRepository.Addmessage(message);
-        return message.ParseMessageToDto();
+        await unitOfWork.MessageRepository.Addmessage(message);
+        var dto = message.ParseMessageToDto();
+        await hubContext.Clients.All.SendAsync("NewMessage", dto);
+        return dto;
     }
     public async Task<MessageDto> SendFileMessage(Guid userId, Guid chatId, FileModel model)
     {
-        var user = await _unitOfWork.UserRepository.GetUserById(userId);
-        await _unitOfWork.UserChatRepository.GetUserChat(userId, chatId);
+        var user = await unitOfWork.UserRepository.GetUserById(userId);
+        await unitOfWork.UserChatRepository.GetUserChat(userId, chatId);
 
         var ms = new MemoryStream();
         await model.File.CopyToAsync(ms);
@@ -113,13 +114,13 @@ public class MessageManager(
             Contents = contents
         };
 
-        await _unitOfWork.MessageRepository.Addmessage(message);
+        await unitOfWork.MessageRepository.Addmessage(message);
         return message.ParseMessageToDto();
     }
 
     private string GetFilePath()
     {
-        var generalPath = _ihostEnvironment.ContentRootPath;
+        var generalPath = hostEnvironment.ContentRootPath;
         var name = Guid.NewGuid();
         var fileName = generalPath +"\\wwwroot\\MessageFiles"+ name;
         return fileName;

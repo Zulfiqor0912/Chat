@@ -2,6 +2,7 @@
 using Chat.Client.DTOs;
 using Chat.Client.Repositories.Contract;
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.SignalR.Client;
 
 namespace Chat.Client.Pages.Chats;
 
@@ -17,9 +18,11 @@ public abstract class SeeChatBase : ComponentBase
     protected ChatDto? ChatDto { get; set; }
     protected string? Text { get; set; } = string.Empty;
     protected List<MessageDto>? MessageDtos { get; set; } = new ();
+    private HubConnection? hubConnection { get; set; }
 
     protected override async Task OnInitializedAsync()
     {
+        await ConnectToHub();
        var loaded = await LoadChatInfo(ToUserId);
        if (!loaded || ChatDto is null || ChatDto.Id == Guid.Empty)
            return;
@@ -73,8 +76,22 @@ public abstract class SeeChatBase : ComponentBase
         }
         else if (response is MessageDto message)
         {
-            MessageDtos!.Add(message);
             Text = string.Empty;
         }
+    }
+
+    private async Task ConnectToHub()
+    {
+        hubConnection = new HubConnectionBuilder()
+            .WithUrl("https://localhost:7109/chat-hub")
+            .Build();
+
+        hubConnection.On<MessageDto>("NewMessage", model =>
+        {
+            MessageDtos.Add(model);
+            StateHasChanged();
+        });
+
+        await hubConnection.StartAsync();
     }
 }

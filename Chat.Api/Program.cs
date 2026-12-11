@@ -3,6 +3,7 @@ using Chat.Api.Constants;
 using Chat.Api.Context;
 using Chat.Api.Entities;
 using Chat.Api.Helpers;
+using Chat.Api.Hubs;
 using Chat.Api.Managers;
 using Chat.Api.Repositories;
 using Chat.Api.Repositories.Interfaces;
@@ -83,6 +84,7 @@ builder.Services.AddScoped<UserHelper>();
 builder.Services.AddScoped<MemoryCacheManager>();
 
 builder.Services.AddHttpContextAccessor();
+builder.Services.AddSignalR();
 builder.Services.AddDbContext<ChatDbContext>(options =>
 {
     options.UseNpgsql(
@@ -127,6 +129,7 @@ app.UseHttpsRedirection();
 app.UseAuthentication();
 app.UseAuthorization();
 
+app.MapHub<ChatHub>("/chat-hub");
 app.MapControllers();
 
 app.Run();

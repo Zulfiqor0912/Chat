@@ -19,4 +19,6 @@ builder.Services.AddBrowserStorage();
 builder.Services.AddScoped<IUserIntegration, UserIntegration>();
 builder.Services.AddScoped<IChatIntegration, ChatIntegration>();
 
+
+
 await builder.Build().RunAsync();
