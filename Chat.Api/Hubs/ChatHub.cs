@@ -1,16 +1,34 @@
-﻿using Microsoft.AspNetCore.SignalR;
+﻿using System.Security.Claims;
+using Microsoft.AspNetCore.SignalR;
 
 namespace Chat.Api.Hubs;
 
 public class ChatHub : Hub
 {
-    public override Task OnConnectedAsync()
+    public override async Task OnConnectedAsync()
     {
-        return base.OnConnectedAsync();
+        var userId = Context
+            .User?
+            .Claims
+            .FirstOrDefault(c => c.Type == ClaimTypes.NameIdentifier)!
+            .Value;
+        var connectionId = Context.ConnectionId;
+        ConnectionIdService.ConnectionIds.Add(new (Guid.Parse(userId!), connectionId));
     }
 
-    public override Task OnDisconnectedAsync(Exception? exception)
+    public override async Task OnDisconnectedAsync(Exception? exception)
     {
-        return base.OnDisconnectedAsync(exception);
+        var userId = Context
+            .User?
+            .Claims
+            .FirstOrDefault(c => c.Type == ClaimTypes.NameIdentifier)!
+            .Value;
+        var connectionId = Context.ConnectionId;
+        var item = ConnectionIdService
+            .ConnectionIds
+            .First(c => c.Item2 == connectionId);
+        ConnectionIdService.ConnectionIds.Remove(item);
     }
+    
+    
 }
